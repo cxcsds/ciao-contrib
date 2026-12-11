@@ -32,7 +32,7 @@ from ciao_contrib._tools.fileio import outfile_clobber_checks
 ONTIME_DIFF_THRESHOLD = 0.95
 
 __toolname__ = "acis_split_evt_by_fptemp"
-__revision__ = "16 November 2026"
+__revision__ = "11 December 2026"
 
 lw.initialize_logger(__toolname__)
 
@@ -218,9 +218,13 @@ def create_and_apply_gtis(pars, fp_limits):
 
         # Update FP_TEMP keyword with mean FP_TEMP value for this
         # temperature range.
+        mtl = read_file(pars["mtlfile"])
+        temp = mtl.get_column("FP_TEMP").values
+        mid_temp = np.mean(temp[(temp>=lo) & (temp<hi)])
+        del mtl
+
         dmhedit = make_tool("dmhedit")
         dmhedit.verbose = pars["verbose"]
-        mid_temp = (lo + hi) / 2.0
         verb2(dmhedit(outfile, key="FP_TEMP", op="add", value=mid_temp))
 
         verb2(dmhedit(outfile, key="COMMENT", op="add",
